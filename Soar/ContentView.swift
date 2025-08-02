@@ -6,16 +6,47 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var flights: [Flight]
+    @StateObject private var achievementManager = AchievementManager.shared
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            FlightsView()
+                .tabItem {
+                    Image(systemName: "airplane")
+                    Text("Flights")
+                }
+            
+            MapView()
+                .tabItem {
+                    Image(systemName: "map.fill")
+                    Text("Map")
+                }
+            
+            StatsView()
+                .tabItem {
+                    Image(systemName: "chart.bar.fill")
+                    Text("Stats")
+                }
+            
+            AddFlightView()
+                .tabItem {
+                    Image(systemName: "plus.circle.fill")
+                    Text("Add Flight")
+                }
         }
-        .padding()
+        .tint(.blue)
+        .achievementNotifications()
+        .onChange(of: flights.count) { _ in
+            achievementManager.checkAchievements(for: flights, context: modelContext)
+        }
+        .onAppear {
+            achievementManager.checkAchievements(for: flights, context: modelContext)
+        }
     }
 }
 

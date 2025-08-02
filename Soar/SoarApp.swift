@@ -6,12 +6,36 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct SoarApp: App {
+    var sharedModelContainer: ModelContainer = {
+        let schema = Schema([
+            Flight.self,
+            Airport.self,
+            Achievement.self
+        ])
+        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        
+        do {
+            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+        } catch {
+            fatalError("Could not create ModelContainer: \(error)")
+        }
+    }()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onAppear {
+                    // Load sample data when app starts
+                    let context = sharedModelContainer.mainContext
+                    Task { @MainActor in
+                        DataManager.shared.loadSampleData(context: context)
+                    }
+                }
         }
+        .modelContainer(sharedModelContainer)
     }
 }
