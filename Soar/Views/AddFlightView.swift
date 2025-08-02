@@ -11,6 +11,8 @@ struct AddFlightView: View {
     @State private var flightNumber = ""
     @State private var selectedSeatClass: SeatClass = .economy
     @State private var notes = ""
+    @State private var shareToFeed = false
+    @State private var socialCaption = ""
     
     @State private var showingDepartureAirportSearch = false
     @State private var showingArrivalAirportSearch = false
@@ -99,6 +101,15 @@ struct AddFlightView: View {
                         .lineLimit(3...6)
                 }
                 
+                Section("Social") {
+                    Toggle("Share to Feed", isOn: $shareToFeed)
+                    
+                    if shareToFeed {
+                        TextField("Add a caption...", text: $socialCaption, axis: .vertical)
+                            .lineLimit(2...4)
+                    }
+                }
+                
                 Section {
                     Button(action: saveFlight) {
                         HStack {
@@ -153,9 +164,21 @@ struct AddFlightView: View {
         
         modelContext.insert(flight)
         
+        // Create social post if sharing is enabled
+        if shareToFeed {
+            let socialPost = SocialPost(
+                flight: flight,
+                caption: socialCaption.isEmpty ? nil : socialCaption
+            )
+            modelContext.insert(socialPost)
+        }
+        
         do {
             try modelContext.save()
-            alertMessage = "Flight from \(depAirport.iataCode) to \(arrAirport.iataCode) saved successfully!"
+            let message = shareToFeed ? 
+                "Flight from \(depAirport.iataCode) to \(arrAirport.iataCode) saved and shared to feed!" :
+                "Flight from \(depAirport.iataCode) to \(arrAirport.iataCode) saved successfully!"
+            alertMessage = message
             showingAlert = true
         } catch {
             print("Error saving flight: \(error)")
@@ -171,6 +194,8 @@ struct AddFlightView: View {
         flightNumber = ""
         selectedSeatClass = .economy
         notes = ""
+        shareToFeed = false
+        socialCaption = ""
     }
 }
 

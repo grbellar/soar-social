@@ -118,3 +118,76 @@ xcodebuild test -project Soar.xcodeproj -scheme Soar -destination "platform=iOS 
 - Instant achievement checking when adding new flights
 - Comprehensive progress tracking
 - Engaging, Strava-like gamification approach
+
+## Social Feed Integration Plan
+
+Phase 1: Data Models (Foundation)
+
+New Models to Create:
+1. SocialPost - Core post model that references existing Flight
+  - Links to Flight (relationship)
+  - Caption/message from user
+  - Creation timestamp
+  - Visibility settings (public/friends)
+2. PostInteraction - For likes and comments
+  - Post reference
+  - User identifier (simplified for now)
+  - Interaction type (like/comment)
+  - Content (for comments)
+  - Timestamp
+
+Schema Updates:
+- Add new models to SwiftData schema in SoarApp.swift
+- Maintain existing Flight model unchanged (no breaking changes)
+
+Phase 2: Core Social Features
+
+Social Feed View:
+- New tab in existing TabView (5th tab)
+- Display posts in chronological order
+- Show flight route visualization in each post
+- Like/comment buttons with counts
+- Pull-to-refresh functionality
+
+Post Creation:
+- "Share Flight" option in existing AddFlightView
+- Optional caption/message field
+- Automatic post creation when user chooses to share
+
+Post Display Components:
+- PostCard: Reusable component showing flight details + social elements
+- RoutePreview: Mini map showing flight path (reuse MapView logic)
+- InteractionBar: Like/comment buttons with counts
+
+Phase 3: UI Integration
+
+Tab Structure:
+- Flights | Map | Feed | Stats | Add Flight
+- Feed tab uses existing blue theme and design patterns
+
+Existing Code Reuse:
+- Flight route calculations from MapView
+- Distance formatting from existing utilities
+- Achievement notifications system (for social milestones)
+- Existing SwiftData context and queries
+
+Technical Architecture
+
+Data Flow:
+1. User adds flight → Optional share to feed
+2. Feed pulls all SocialPosts with Flight relationships
+3. Display using existing UI components where possible
+
+Integration Points:
+- Leverage existing Flight model (no changes needed)
+- Reuse DistanceCalculator for route info
+- Extend achievement system for social achievements
+- Use existing SwiftData container and context
+
+Keeping It Simple:
+- No user authentication (posts show as "You" for now)
+- No networking/server (local SwiftData only)
+- Basic interactions (like/comment) without complex threading
+- Hardcoded "friend" interactions for demo purposes
+
+This approach maintains your existing architecture while adding social functionality as a natural extension of flight tracking.

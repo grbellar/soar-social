@@ -224,6 +224,10 @@ extension StatisticsCalculator {
                 .filter { $0.isIsland }
             let uniqueIslands = Set(islandAirports.map { $0.city })
             return Double(uniqueIslands.count)
+            
+        // Social achievements - require database access, return 0 for UI display
+        case .socialButterfly, .influencer, .commentator:
+            return 0
         }
     }
 }

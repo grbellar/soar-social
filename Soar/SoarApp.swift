@@ -14,7 +14,9 @@ struct SoarApp: App {
         let schema = Schema([
             Flight.self,
             Airport.self,
-            Achievement.self
+            Achievement.self,
+            SocialPost.self,
+            PostInteraction.self
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         
@@ -33,6 +35,7 @@ struct SoarApp: App {
                     let context = sharedModelContainer.mainContext
                     Task { @MainActor in
                         DataManager.shared.loadSampleData(context: context)
+                        SocialDataManager.shared.loadSampleSocialData(context: context)
                     }
                 }
         }

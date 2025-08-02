@@ -27,6 +27,12 @@ struct ContentView: View {
                     Text("Map")
                 }
             
+            SocialFeedView()
+                .tabItem {
+                    Image(systemName: "person.2.fill")
+                    Text("Feed")
+                }
+            
             StatsView()
                 .tabItem {
                     Image(systemName: "chart.bar.fill")

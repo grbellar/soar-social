@@ -63,6 +63,11 @@ enum AchievementType: String, CaseIterable, Codable {
     case capitalCities = "capital_cities"
     case islandHopper = "island_hopper"
     
+    // Social Achievements
+    case socialButterfly = "social_butterfly"
+    case influencer = "influencer"
+    case commentator = "commentator"
+    
     var title: String {
         switch self {
         case .miles10K: return "First Steps"
@@ -94,6 +99,10 @@ enum AchievementType: String, CaseIterable, Codable {
         case .budgetExplorer: return "Budget Explorer"
         case .capitalCities: return "Capital Cities"
         case .islandHopper: return "Island Hopper"
+        
+        case .socialButterfly: return "Social Butterfly"
+        case .influencer: return "Influencer"
+        case .commentator: return "Commentator"
         }
     }
     
@@ -128,6 +137,10 @@ enum AchievementType: String, CaseIterable, Codable {
         case .budgetExplorer: return "Take 50 economy flights"
         case .capitalCities: return "Visit 10 capital cities"
         case .islandHopper: return "Visit 5 island destinations"
+        
+        case .socialButterfly: return "Share your first flight"
+        case .influencer: return "Get 50 likes on your posts"
+        case .commentator: return "Write 25 comments"
         }
     }
     
@@ -155,6 +168,12 @@ enum AchievementType: String, CaseIterable, Codable {
             return "building.2"
         case .islandHopper:
             return "water.waves"
+        case .socialButterfly:
+            return "person.2.fill"
+        case .influencer:
+            return "heart.fill"
+        case .commentator:
+            return "message.fill"
         }
     }
     
@@ -189,6 +208,10 @@ enum AchievementType: String, CaseIterable, Codable {
         case .budgetExplorer: return 50
         case .capitalCities: return 10
         case .islandHopper: return 5
+        
+        case .socialButterfly: return 1
+        case .influencer: return 50
+        case .commentator: return 25
         }
     }
     
@@ -204,6 +227,8 @@ enum AchievementType: String, CaseIterable, Codable {
             return .exploration
         case .aircraftCollector, .businessTraveler, .budgetExplorer:
             return .experience
+        case .socialButterfly, .influencer, .commentator:
+            return .social
         }
     }
 }
@@ -214,6 +239,7 @@ enum AchievementCategory: String, CaseIterable {
     case geography = "Geography"
     case exploration = "Exploration"
     case experience = "Experience"
+    case social = "Social"
     
     var iconName: String {
         switch self {
@@ -222,6 +248,7 @@ enum AchievementCategory: String, CaseIterable {
         case .geography: return "globe"
         case .exploration: return "safari"
         case .experience: return "star"
+        case .social: return "person.2"
         }
     }
 }

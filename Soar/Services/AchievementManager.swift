@@ -18,7 +18,7 @@ class AchievementManager: ObservableObject {
             
             if let achievement = existingAchievement {
                 let wasUnlocked = achievement.isUnlocked
-                updateAchievementProgress(achievement, with: flights)
+                updateAchievementProgress(achievement, with: flights, context: context)
                 
                 if !wasUnlocked && achievement.isUnlocked {
                     achievement.unlockedDate = Date()
@@ -26,7 +26,7 @@ class AchievementManager: ObservableObject {
                 }
             } else {
                 let newAchievement = Achievement(type: achievementType)
-                updateAchievementProgress(newAchievement, with: flights)
+                updateAchievementProgress(newAchievement, with: flights, context: context)
                 
                 if newAchievement.isUnlocked {
                     newAchievement.unlockedDate = Date()
@@ -44,8 +44,8 @@ class AchievementManager: ObservableObject {
         }
     }
     
-    private func updateAchievementProgress(_ achievement: Achievement, with flights: [Flight]) {
-        let currentValue = calculateCurrentValue(for: achievement.type, flights: flights)
+    private func updateAchievementProgress(_ achievement: Achievement, with flights: [Flight], context: ModelContext) {
+        let currentValue = calculateCurrentValue(for: achievement.type, flights: flights, context: context)
         achievement.currentValue = currentValue
         achievement.progress = currentValue
         
@@ -55,7 +55,7 @@ class AchievementManager: ObservableObject {
         }
     }
     
-    private func calculateCurrentValue(for type: AchievementType, flights: [Flight]) -> Double {
+    private func calculateCurrentValue(for type: AchievementType, flights: [Flight], context: ModelContext) -> Double {
         switch type {
         // Distance achievements
         case .miles10K, .miles25K, .miles50K, .miles100K, .miles250K, .miles500K, .miles1M:
@@ -108,6 +108,26 @@ class AchievementManager: ObservableObject {
                 .filter { $0.isIsland }
             let uniqueIslands = Set(islandAirports.map { $0.city })
             return Double(uniqueIslands.count)
+            
+        // Social achievements
+        case .socialButterfly:
+            let postDescriptor = FetchDescriptor<SocialPost>()
+            let posts = (try? context.fetch(postDescriptor)) ?? []
+            return Double(posts.count)
+            
+        case .influencer:
+            let postDescriptor = FetchDescriptor<SocialPost>()
+            let posts = (try? context.fetch(postDescriptor)) ?? []
+            let totalLikes = posts.reduce(0) { sum, post in
+                sum + post.likeCount
+            }
+            return Double(totalLikes)
+            
+        case .commentator:
+            let interactionDescriptor = FetchDescriptor<PostInteraction>()
+            let interactions = (try? context.fetch(interactionDescriptor)) ?? []
+            let comments = interactions.filter { $0.type == .comment && $0.userId == "current_user" }
+            return Double(comments.count)
         }
     }
     
